@@ -37,9 +37,9 @@
             display: block;
         }
 
-        /* الهيدر */
+        /* الهيدر: أيقونة الدخول أقصى اليمين والسلة أقصى اليسار */
         header {
-            background: rgba(11, 11, 11, 0.95);
+            background: rgba(11, 11, 11, 0.96);
             border-bottom: 1px solid var(--border-color);
             position: fixed;
             top: 0;
@@ -49,15 +49,46 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            padding: 11px 4%;
+        }
+
+        .header-right-group {
+            display: flex;
+            align-items: center;
             gap: 10px;
-            padding: 12px 4%;
+            flex-shrink: 0;
+        }
+
+        .auth-header-btn {
+            background: #1a170e;
+            color: var(--accent-color);
+            border: 1px solid rgba(212, 175, 55, 0.75);
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 12.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: 0.25s;
+        }
+
+        .auth-header-btn:hover,
+        .auth-header-btn.logged-in,
+        .auth-header-btn.pulse {
+            background: var(--accent-color);
+            color: #000;
+            transform: scale(1.04);
         }
 
         .logo {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 900;
             color: var(--accent-color);
-            letter-spacing: 2px;
+            letter-spacing: 1.5px;
             white-space: nowrap;
         }
 
@@ -66,11 +97,12 @@
             align-items: center;
             gap: 10px;
             flex-wrap: nowrap;
+            flex-shrink: 0;
         }
 
         .social-icons-header a {
             color: var(--text-main);
-            font-size: 16px;
+            font-size: 15px;
             transition: 0.3s;
             text-decoration: none;
         }
@@ -85,7 +117,7 @@
             color: #000 !important;
             padding: 5px 12px;
             border-radius: 20px;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 13px !important;
             text-decoration: none;
             display: inline-flex;
@@ -93,6 +125,7 @@
             gap: 6px;
             white-space: nowrap;
             transition: 0.3s;
+            cursor: pointer;
         }
 
         .cart-btn:hover,
@@ -185,14 +218,19 @@
             color: var(--text-muted);
         }
 
-        /* لوحة التحكم السريعة لإضافة المنتجات (تأتي بعد المنتجات) */
+        /* لوحة التحكم السريعة لإضافة المنتجات (تظهر للمالك فقط) */
         .admin-panel {
+            display: none;
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             padding: 30px;
             max-width: 1100px;
             margin: 20px auto 45px;
             border-radius: 10px;
+        }
+
+        .admin-panel.owner-visible {
+            display: block;
         }
 
         .admin-panel h2 {
@@ -265,8 +303,9 @@
             border-color: var(--accent-color);
         }
 
-        /* زر الحذف الصغير الأحمر بأيقونة السلة في الزاوية العلوية اليسرى للكارت */
+        /* زر الحذف الصغير الأحمر (يظهر للمالك فقط) */
         .card-delete-icon-btn {
+            display: none;
             position: absolute;
             top: 9px;
             left: 9px;
@@ -277,13 +316,16 @@
             background: rgba(192, 32, 32, 0.92);
             color: #fff;
             border: 1px solid rgba(255, 120, 120, 0.45);
-            display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 12px;
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
             transition: transform 0.2s, background 0.2s;
+        }
+
+        body.is-owner .card-delete-icon-btn {
+            display: inline-flex;
         }
 
         .card-delete-icon-btn:hover {
@@ -373,11 +415,11 @@
             user-select: none;
         }
 
-        /* رسالة التنبيه المخصصة: فوق الزر، منحازة لليمين، ومثلث أسفل يشاور للزر */
+        /* رسالة التنبيه المخصصة */
         .order-guide-callout {
             position: fixed;
             z-index: 99999;
-            width: 265px;
+            width: 275px;
             background: linear-gradient(145deg, #1b1810, #111111);
             color: var(--text-main);
             border: 1.5px solid rgba(212, 175, 55, 0.95);
@@ -423,9 +465,10 @@
             border-color: transparent transparent rgba(212, 175, 55, 0.95) transparent;
         }
 
-        /* نافذة السلة ومودال تأكيد كلمة مرور الحذف */
+        /* نافذة تسجيل الدخول والسلة ومودال التأكيد */
         .cart-modal,
-        .delete-auth-modal {
+        .delete-auth-modal,
+        .login-modal {
             display: none;
             position: fixed;
             inset: 0;
@@ -437,13 +480,19 @@
             overflow-y: auto;
         }
 
+        .login-modal {
+            z-index: 3000;
+        }
+
         .cart-modal.active,
-        .delete-auth-modal.active {
+        .delete-auth-modal.active,
+        .login-modal.active {
             display: flex;
         }
 
         .cart-box,
-        .delete-auth-box {
+        .delete-auth-box,
+        .login-box {
             background: var(--card-bg);
             border: 1px solid var(--accent-color);
             border-radius: 10px;
@@ -455,8 +504,77 @@
             position: relative;
         }
 
+        .delete-auth-box,
+        .login-box {
+            max-width: 420px;
+        }
+
+        .role-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .role-option-btn {
+            background: #1f1f1f;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+
+        .role-option-btn.active {
+            background: rgba(212, 175, 55, 0.16);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .login-fields-group {
+            display: none;
+        }
+
+        .login-fields-group.active {
+            display: block;
+        }
+
+        .login-box .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #222;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 4px;
+            resize: vertical;
+        }
+
+        .login-actions-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .logout-mini-btn {
+            background: #242424;
+            color: #ff9e9e;
+            border: 1px solid rgba(231, 76, 60, 0.5);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
         .delete-auth-box {
-            max-width: 390px;
             text-align: center;
         }
 
@@ -464,36 +582,20 @@
             color: var(--accent-color);
             font-size: 19px;
             font-weight: 900;
-            margin-bottom: 8px;
-        }
-
-        .delete-auth-box p {
-            color: var(--text-muted);
-            font-size: 13.5px;
-            margin-bottom: 14px;
-        }
-
-        .delete-auth-box input {
-            width: 100%;
-            padding: 10px 12px;
-            background: #222;
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            color: #fff;
-            border-radius: 6px;
             margin-bottom: 10px;
-            text-align: center;
         }
 
         .delete-auth-error {
             display: none;
-            background: rgba(192, 32, 32, 0.18);
-            border: 1px solid rgba(231, 76, 60, 0.75);
+            background: rgba(192, 32, 32, 0.2);
+            border: 1px solid rgba(239, 83, 80, 0.85);
             color: #ff8a80;
             border-radius: 6px;
-            padding: 8px 10px;
-            font-size: 12.5px;
-            font-weight: 700;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 800;
             margin-bottom: 12px;
+            text-align: center;
         }
 
         .delete-auth-error.show {
@@ -683,7 +785,7 @@
             padding-top: 20px;
         }
 
-        /* رسالة تنبيه نجاح حذف الهودي */
+        /* رسالة تنبيه نجاح العملية */
         .delete-success-toast {
             position: fixed;
             bottom: 24px;
@@ -717,8 +819,22 @@
             font-size: 16px;
         }
 
-        /* ضبط عرض التليفون: كل هودي في صف لوحده بالطول ومربع مريح */
+        /* ضبط عرض التليفون */
         @media (max-width: 768px) {
+            .header-right-group {
+                gap: 7px;
+            }
+            .auth-header-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+            .logo {
+                font-size: 15px;
+                letter-spacing: 0.8px;
+            }
+            .social-icons-header {
+                gap: 7px;
+            }
             .hero h1 {
                 font-size: 28px;
             }
@@ -771,7 +887,13 @@
 <body>
 
     <header>
-        <div class="logo">ZONT STORE</div>
+        <div class="header-right-group">
+            <button type="button" id="openLoginBtn" class="auth-header-btn" title="تسجيل الدخول">
+                <i class="fas fa-user-circle"></i>
+                <span id="authStatusLabel">دخول</span>
+            </button>
+            <div class="logo">ZONT STORE</div>
+        </div>
         <div class="social-icons-header">
             <a href="tel:+201012805508" title="اتصل بنا"><i class="fas fa-phone"></i></a>
             <a href="https://wa.me/201012805508" target="_blank" title="واتساب"><i class="fab fa-whatsapp"></i></a>
@@ -811,18 +933,122 @@
         <h2 class="section-title">تشكيلة <span>الهوديات</span></h2>
         <div class="products-grid" id="productsGrid">
 
+            <div class="product-card" data-default-key="default-1">
+                <button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, null, 'default-1')" title="حذف الهودي">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <img src="images/zont 2.jpg.jpeg" alt="راوند زيتي طباعه">
+                <div class="product-info">
+                    <h3 class="product-title">راوند زيتي طباعه</h3>
+                    <div class="product-price">450 EGP</div>
+                    <div class="card-cart-controls">
+                        <button type="button" class="card-qty-btn card-minus-btn" data-name="راوند زيتي طباعه" title="تنقيص واحد">-</button>
+                        <span class="card-qty-count" data-name="راوند زيتي طباعه">0</span>
+                        <button type="button" class="card-qty-btn card-plus-btn" data-name="راوند زيتي طباعه" data-price="450" title="تزويد واحد">+</button>
+                        <button type="button" class="btn add-to-cart-btn" data-name="راوند زيتي طباعه" data-price="450">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-         
+            <div class="product-card" data-default-key="default-2">
+                <button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, null, 'default-2')" title="حذف الهودي">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <img src="images/zont 1.jpg.jpeg" alt="هودي برجاندي دابل سوسته">
+                <div class="product-info">
+                    <h3 class="product-title">هودي برجاندي دابل سوسته</h3>
+                    <div class="product-price">550 EGP</div>
+                    <div class="card-cart-controls">
+                        <button type="button" class="card-qty-btn card-minus-btn" data-name="هودي برجاندي دابل سوسته" title="تنقيص واحد">-</button>
+                        <span class="card-qty-count" data-name="هودي برجاندي دابل سوسته">0</span>
+                        <button type="button" class="card-qty-btn card-plus-btn" data-name="هودي برجاندي دابل سوسته" data-price="550" title="تزويد واحد">+</button>
+                        <button type="button" class="btn add-to-cart-btn" data-name="هودي برجاندي دابل سوسته" data-price="550">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-       
+            <div class="product-card" data-default-key="default-3">
+                <button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, null, 'default-3')" title="حذف الهودي">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <img src="images/zont 10.jpg.jpeg" alt="راوند برجاندي ساده">
+                <div class="product-info">
+                    <h3 class="product-title">راوند برجاندي ساده</h3>
+                    <div class="product-price">450 EGP</div>
+                    <div class="card-cart-controls">
+                        <button type="button" class="card-qty-btn card-minus-btn" data-name="راوند برجاندي ساده" title="تنقيص واحد">-</button>
+                        <span class="card-qty-count" data-name="راوند برجاندي ساده">0</span>
+                        <button type="button" class="card-qty-btn card-plus-btn" data-name="راوند برجاندي ساده" data-price="450" title="تزويد واحد">+</button>
+                        <button type="button" class="btn add-to-cart-btn" data-name="راوند برجاندي ساده" data-price="450">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-      
+            <div class="product-card" data-default-key="default-4">
+                <button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, null, 'default-4')" title="حذف الهودي">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <img src="images/zont 3.jpg.jpeg" alt="راوند اسود طباعه">
+                <div class="product-info">
+                    <h3 class="product-title">راوند اسود طباعه</h3>
+                    <div class="product-price">450 EGP</div>
+                    <div class="card-cart-controls">
+                        <button type="button" class="card-qty-btn card-minus-btn" data-name="راوند اسود طباعه" title="تنقيص واحد">-</button>
+                        <span class="card-qty-count" data-name="راوند اسود طباعه">0</span>
+                        <button type="button" class="card-qty-btn card-plus-btn" data-name="راوند اسود طباعه" data-price="450" title="تزويد واحد">+</button>
+                        <button type="button" class="btn add-to-cart-btn" data-name="راوند اسود طباعه" data-price="450">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                    </div>
+                </div>
+            </div>
 
+            <div class="product-card" data-default-key="default-5">
+                <button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, null, 'default-5')" title="حذف الهودي">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <img src="images/zont z.jpg.jpeg" alt="راوند زيتي ساده">
+                <div class="product-info">
+                    <h3 class="product-title">راوند زيتي ساده</h3>
+                    <div class="product-price">450 EGP</div>
+                    <div class="card-cart-controls">
+                        <button type="button" class="card-qty-btn card-minus-btn" data-name="راوند زيتي ساده" title="تنقيص واحد">-</button>
+                        <span class="card-qty-count" data-name="راوند زيتي ساده">0</span>
+                        <button type="button" class="card-qty-btn card-plus-btn" data-name="راوند زيتي ساده" data-price="450" title="تزويد واحد">+</button>
+                        <button type="button" class="btn add-to-cart-btn" data-name="راوند زيتي ساده" data-price="450">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                    </div>
+                </div>
+            </div>
 
+            <div class="product-card" data-default-key="default-6">
+                <button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, null, 'default-6')" title="حذف الهودي">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <img src="images/zont s.jpg.jpeg" alt="راوند اسود ساده">
+                <div class="product-info">
+                    <h3 class="product-title">راوند اسود ساده</h3>
+                    <div class="product-price">450 EGP</div>
+                    <div class="card-cart-controls">
+                        <button type="button" class="card-qty-btn card-minus-btn" data-name="راوند اسود ساده" title="تنقيص واحد">-</button>
+                        <span class="card-qty-count" data-name="راوند اسود ساده">0</span>
+                        <button type="button" class="card-qty-btn card-plus-btn" data-name="راوند اسود ساده" data-price="450" title="تزويد واحد">+</button>
+                        <button type="button" class="btn add-to-cart-btn" data-name="راوند اسود ساده" data-price="450">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                    </div>
+                </div>
+            </div>
 
         </div>
     </section>
-
     <div class="admin-panel" id="admin">
         <h2><i class="fas fa-plus-circle"></i> إضافة هودي جديد (لإدارة المتجر)</h2>
         <form id="addProductForm">
@@ -838,12 +1064,70 @@
                 <label>اختر صورة الهودي من المعرض:</label>
                 <input type="file" id="pImage" accept="image/*" required>
             </div>
-            <div class="form-group">
-                <label>كلمة مرور الإدارة:</label>
-                <input type="password" id="adminPass" placeholder="أدخل كلمة المرور للإضافة" required>
-            </div>
             <button type="submit" class="btn">إضافة المنتج للموقع</button>
         </form>
+    </div>
+
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <div class="cart-header">
+                <h3><i class="fas fa-user-circle"></i> تسجيل الدخول إلى Zont Store</h3>
+                <button type="button" class="close-cart" id="closeLoginBtn" aria-label="إغلاق نافذة الدخول">&times;</button>
+            </div>
+
+            <div class="role-switcher">
+                <button type="button" class="role-option-btn active" id="roleVisitorBtn" data-role="visitor">
+                    <i class="fas fa-user"></i> زائر للموقع
+                </button>
+                <button type="button" class="role-option-btn" id="roleOwnerBtn" data-role="owner">
+                    <i class="fas fa-crown"></i> مالك للموقع
+                </button>
+            </div>
+
+            <form id="visitorLoginForm" class="login-fields-group active">
+                <div class="form-group">
+                    <label for="loginCustName">الاسم الكامل:</label>
+                    <input type="text" id="loginCustName" placeholder="اكتب اسمك هنا" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginCustPhone">رقم الهاتف (واتساب):</label>
+                    <input type="tel" id="loginCustPhone" placeholder="01xxxxxxxxx" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginCustAddress">العنوان بالتفصيل:</label>
+                    <textarea id="loginCustAddress" rows="2" placeholder="المحافظة - المدينة - الشارع - رقم العقار" required></textarea>
+                </div>
+                <div id="visitorLoginError" class="delete-auth-error">
+                    من فضلك أكمل الاسم ورقم الهاتف والعنوان بالتفصيل.
+                </div>
+                <div class="login-actions-row">
+                    <button type="submit" class="btn" style="flex: 1;">
+                        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول كزائر
+                    </button>
+                    <button type="button" class="logout-mini-btn" id="logoutSessionBtn" title="تسجيل الخروج">
+                        خروج
+                    </button>
+                </div>
+            </form>
+
+            <form id="ownerLoginForm" class="login-fields-group">
+                <div class="form-group">
+                    <label for="loginOwnerPass">كلمة مرور المالك:</label>
+                    <input type="password" id="loginOwnerPass" placeholder="أدخل كلمة مرور المالك" required>
+                </div>
+                <div id="ownerLoginError" class="delete-auth-error">
+                    كلمة مرور المالك غير صحيحة.
+                </div>
+                <div class="login-actions-row">
+                    <button type="submit" class="btn" style="flex: 1;">
+                        <i class="fas fa-key"></i> دخول كمالك للموقع
+                    </button>
+                    <button type="button" class="logout-mini-btn" id="ownerLogoutSessionBtn" title="تسجيل الخروج">
+                        خروج
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div class="cart-modal" id="cartModal">
@@ -878,15 +1162,13 @@
 
     <div class="delete-auth-modal" id="deleteAuthModal">
         <div class="delete-auth-box">
-            <h3><i class="fas fa-shield-alt"></i> تأكيد صلاحية المالك</h3>
-            <p>أدخل كلمة مرور الإدارة لتأكيد حذف هذا الهودي من المتجر.</p>
-            <input type="password" id="deleteOwnerPass" placeholder="كلمة مرور المالك">
-            <div id="deleteAuthError" class="delete-auth-error">
-                كلمة المرور غير صحيحة — تعذر حذف الهودي
+            <h3><i class="fas fa-exclamation-triangle"></i> تأكيد إجراء المالك</h3>
+            <div id="ownerActionConfirmAlert" class="delete-auth-error show">
+                هل أنت متأكد من حذف الهودي؟
             </div>
             <div class="delete-auth-actions">
                 <button type="button" class="danger-confirm-btn" id="confirmDeleteBtn">
-                    <i class="fas fa-trash"></i> تأكيد الحذف
+                    <i class="fas fa-check"></i> تأكيد
                 </button>
                 <button type="button" class="cancel-auth-btn" id="cancelDeleteBtn">إلغاء</button>
             </div>
@@ -895,15 +1177,15 @@
 
     <div id="deleteSuccessToast" class="delete-success-toast" role="status" aria-live="polite">
         <i class="fas fa-check-circle"></i>
-        <span>تم حذف الهودي بنجاح</span>
+        <span id="successToastText">تم حذف الهودي بنجاح</span>
     </div>
 
     <div id="orderGuideCallout" class="order-guide-callout" role="status" aria-live="polite">
-        <div class="callout-top">
-            <i class="fas fa-shopping-bag"></i>
-            <span>تمت الإضافة للسلة</span>
+        <div class="callout-top" id="calloutTopRow">
+            <i class="fas fa-shopping-bag" id="calloutIcon"></i>
+            <span id="calloutTitle">تنبيه</span>
         </div>
-        <div>لتأكيد الطلب وملء البيانات اذهب إلى أيقونة السلة في الأعلى</div>
+        <div id="calloutMessage">يجب تسجيل الدخول أولاً لطلب المنتج</div>
     </div>
 
     <footer>
@@ -911,8 +1193,8 @@
             <a href="tel:+201012805508" title="اتصل بنا"><i class="fas fa-phone"></i></a>
             <a href="https://wa.me/201012805508" target="_blank" title="واتساب"><i class="fab fa-whatsapp"></i></a>
             <a href="https://www.instagram.com/zont_store1?vrfl=MWtxZnk0aTZ6Zzd3bw==" target="_blank" title="انستجرام"><i class="fab fa-instagram"></i></a>
-            <a href="https://www.facebook.com/share/19ovE1h16b/" target="_blank" title="فيسبوك"><i class="fab fa-facebook-f"></i></a>
-            <a href="https://www.tiktok.com/@zont.store.1?_r=1&_t=ZS-9BlpZfW26Bs" target="_blank" title="تيك توك"><i class="fab fa-tiktok"></i></a>
+            <a href="https://www.facebook.com/share/19gW6bJeET/" target="_blank" title="فيسبوك"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.tiktok.com/@zont.store.1?_r=1&_t=ZS-9Bq0sSLryZY" target="_blank" title="تيك توك"><i class="fab fa-tiktok"></i></a>
         </div>
         <div class="copyright">
             جميع الحقوق محفوظة &copy; 2026 Zont Store
@@ -924,18 +1206,20 @@
         import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyB2Woh6e_ryTBaAX5jBjLqDNsdcJ9KDb90",
-            authDomain: "zont-store.firebaseapp.com",
-            databaseURL: "https://zont-store-default-rtdb.firebaseio.com",
-            projectId: "zont-store",
-            storageBucket: "zont-store.firebasestorage.app",
-            messagingSenderId: "302265344529",
-            appId: "1:302265344529:web:0d1ba6a2a5260d674507b0"
+            apiKey: "AIzaSyCFLHJU8QdcdNoTAM_dVUwpoYYjyE5Nus0",
+            authDomain: "zont-8c770.firebaseapp.com",
+            databaseURL: "https://zont-8c770-default-rtdb.firebaseio.com",
+            projectId: "zont-8c770",
+            storageBucket: "zont-8c770.firebasestorage.app",
+            messagingSenderId: "881326511608",
+            appId: "1:881326511608:web:fbcb180584065fd0fe320d"
         };
 
         const OWNER_SECRET_PASSWORD = "ZONT2026";
         const DELETED_DEFAULTS_KEY = "zontDeletedDefaultProducts";
         const CUSTOM_PRODUCTS_KEY = "zontCustomProducts";
+        const USER_SESSION_KEY = "zontUserSession";
+
         const DEFAULT_CARDS_HTML = Array.from(document.querySelectorAll('#productsGrid .product-card[data-default-key]')).map(function(card) {
             return {
                 key: card.getAttribute('data-default-key'),
@@ -947,31 +1231,11 @@
         let db = null;
         let cloudProducts = [];
         let cloudDeletedDefaults = [];
+        let hasCloudDeletedSync = false;
 
         if (hasFirebaseConfig) {
             const app = initializeApp(FIREBASE_CONFIG);
             db = getDatabase(app);
-        }
-
-        let pendingDeleteTargetBtn = null;
-        let pendingDeleteProductId = null;
-        let pendingDeleteDefaultKey = null;
-
-        const deleteAuthModal = document.getElementById('deleteAuthModal');
-        const deleteOwnerPassInput = document.getElementById('deleteOwnerPass');
-        const deleteAuthError = document.getElementById('deleteAuthError');
-        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-        const deleteSuccessToast = document.getElementById('deleteSuccessToast');
-        let deleteToastTimer = null;
-
-        function showDeleteSuccessToast() {
-            if (!deleteSuccessToast) return;
-            clearTimeout(deleteToastTimer);
-            deleteSuccessToast.classList.add('show');
-            deleteToastTimer = setTimeout(function() {
-                deleteSuccessToast.classList.remove('show');
-            }, 2600);
         }
 
         function getLocalDeletedDefaultKeys() {
@@ -990,6 +1254,256 @@
             }
         }
 
+        // إخفاء الكروت الافتراضية المحذوفة فوراً قبل الرسم لتفادي وميض الظهور عند الريفريش
+        (function hideDeletedDefaultsImmediately() {
+            const initialDeleted = new Set(getLocalDeletedDefaultKeys());
+            if (initialDeleted.size > 0) {
+                document.querySelectorAll('#productsGrid .product-card[data-default-key]').forEach(function(card) {
+                    const key = card.getAttribute('data-default-key');
+                    if (initialDeleted.has(key)) {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+        })();
+        let pendingActionMode = null; // 'delete' أو 'add'
+        let pendingDeleteTargetBtn = null;
+        let pendingDeleteProductId = null;
+        let pendingDeleteDefaultKey = null;
+        let pendingAddProductData = null;
+
+        const deleteAuthModal = document.getElementById('deleteAuthModal');
+        const ownerActionConfirmAlert = document.getElementById('ownerActionConfirmAlert');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const deleteSuccessToast = document.getElementById('deleteSuccessToast');
+        const successToastText = document.getElementById('successToastText');
+        let deleteToastTimer = null;
+
+        const openLoginBtn = document.getElementById('openLoginBtn');
+        const authStatusLabel = document.getElementById('authStatusLabel');
+        const loginModal = document.getElementById('loginModal');
+        const closeLoginBtn = document.getElementById('closeLoginBtn');
+        const roleVisitorBtn = document.getElementById('roleVisitorBtn');
+        const roleOwnerBtn = document.getElementById('roleOwnerBtn');
+        const visitorLoginForm = document.getElementById('visitorLoginForm');
+        const ownerLoginForm = document.getElementById('ownerLoginForm');
+        const loginCustName = document.getElementById('loginCustName');
+        const loginCustPhone = document.getElementById('loginCustPhone');
+        const loginCustAddress = document.getElementById('loginCustAddress');
+        const visitorLoginError = document.getElementById('visitorLoginError');
+        const loginOwnerPass = document.getElementById('loginOwnerPass');
+        const ownerLoginError = document.getElementById('ownerLoginError');
+        const logoutSessionBtn = document.getElementById('logoutSessionBtn');
+        const ownerLogoutSessionBtn = document.getElementById('ownerLogoutSessionBtn');
+        const adminPanelEl = document.getElementById('admin');
+
+        function loadUserSession() {
+            try {
+                const raw = localStorage.getItem(USER_SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function saveUserSession(sessionObj) {
+            try {
+                if (sessionObj) {
+                    localStorage.setItem(USER_SESSION_KEY, JSON.stringify(sessionObj));
+                } else {
+                    localStorage.removeItem(USER_SESSION_KEY);
+                }
+            } catch (err) {}
+        }
+
+        let currentSession = loadUserSession();
+
+        function isOwnerLoggedIn() {
+            return Boolean(currentSession && currentSession.role === 'owner');
+        }
+
+        function isVisitorLoggedIn() {
+            return Boolean(
+                currentSession &&
+                currentSession.role === 'visitor' &&
+                String(currentSession.name || '').trim() &&
+                String(currentSession.phone || '').trim() &&
+                String(currentSession.address || '').trim()
+            );
+        }
+
+        function isAnyUserLoggedIn() {
+            return isOwnerLoggedIn() || isVisitorLoggedIn();
+        }
+
+        function fillCheckoutFormFromVisitorSession() {
+            const custNameInput = document.getElementById('custName');
+            const custPhoneInput = document.getElementById('custPhone');
+            const custAddressInput = document.getElementById('custAddress');
+
+            if (isVisitorLoggedIn()) {
+                if (custNameInput) custNameInput.value = currentSession.name;
+                if (custPhoneInput) custPhoneInput.value = currentSession.phone;
+                if (custAddressInput) custAddressInput.value = currentSession.address;
+            }
+        }
+
+        function applyRolePermissionsUI() {
+            const ownerMode = isOwnerLoggedIn();
+            const visitorMode = isVisitorLoggedIn();
+
+            document.body.classList.toggle('is-owner', ownerMode);
+
+            if (adminPanelEl) {
+                adminPanelEl.classList.toggle('owner-visible', ownerMode);
+            }
+
+            if (openLoginBtn && authStatusLabel) {
+                if (ownerMode) {
+                    authStatusLabel.textContent = 'المالك';
+                    openLoginBtn.classList.add('logged-in');
+                } else if (visitorMode) {
+                    authStatusLabel.textContent = currentSession.name.split(' ')[0] || 'زائر';
+                    openLoginBtn.classList.add('logged-in');
+                } else {
+                    authStatusLabel.textContent = 'دخول';
+                    openLoginBtn.classList.remove('logged-in');
+                }
+            }
+
+            fillCheckoutFormFromVisitorSession();
+        }
+
+        function setLoginModalRoleTab(role) {
+            const isOwnerTab = role === 'owner';
+            if (roleVisitorBtn) roleVisitorBtn.classList.toggle('active', !isOwnerTab);
+            if (roleOwnerBtn) roleOwnerBtn.classList.toggle('active', isOwnerTab);
+            if (visitorLoginForm) visitorLoginForm.classList.toggle('active', !isOwnerTab);
+            if (ownerLoginForm) ownerLoginForm.classList.toggle('active', isOwnerTab);
+            if (visitorLoginError) visitorLoginError.classList.remove('show');
+            if (ownerLoginError) ownerLoginError.classList.remove('show');
+        }
+
+        function openLoginModal(preferredRole) {
+            if (isVisitorLoggedIn()) {
+                if (loginCustName) loginCustName.value = currentSession.name || '';
+                if (loginCustPhone) loginCustPhone.value = currentSession.phone || '';
+                if (loginCustAddress) loginCustAddress.value = currentSession.address || '';
+            }
+            if (loginOwnerPass) loginOwnerPass.value = '';
+            setLoginModalRoleTab(preferredRole || (isOwnerLoggedIn() ? 'owner' : 'visitor'));
+            if (loginModal) {
+                loginModal.classList.add('active');
+            }
+        }
+
+        function closeLoginModal() {
+            if (loginModal) {
+                loginModal.classList.remove('active');
+            }
+        }
+
+        if (openLoginBtn) {
+            openLoginBtn.addEventListener('click', function() {
+                openLoginModal(isOwnerLoggedIn() ? 'owner' : 'visitor');
+            });
+        }
+
+        if (closeLoginBtn) {
+            closeLoginBtn.addEventListener('click', closeLoginModal);
+        }
+
+        if (loginModal) {
+            loginModal.addEventListener('click', function(e) {
+                if (e.target === loginModal) {
+                    closeLoginModal();
+                }
+            });
+        }
+
+        if (roleVisitorBtn) {
+            roleVisitorBtn.addEventListener('click', function() {
+                setLoginModalRoleTab('visitor');
+            });
+        }
+
+        if (roleOwnerBtn) {
+            roleOwnerBtn.addEventListener('click', function() {
+                setLoginModalRoleTab('owner');
+            });
+        }
+
+        if (visitorLoginForm) {
+            visitorLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const nameVal = loginCustName ? loginCustName.value.trim() : '';
+                const phoneVal = loginCustPhone ? loginCustPhone.value.trim() : '';
+                const addressVal = loginCustAddress ? loginCustAddress.value.trim() : '';
+
+                if (!nameVal || !phoneVal || !addressVal) {
+                    if (visitorLoginError) visitorLoginError.classList.add('show');
+                    return;
+                }
+
+                currentSession = {
+                    role: 'visitor',
+                    name: nameVal,
+                    phone: phoneVal,
+                    address: addressVal
+                };
+                saveUserSession(currentSession);
+                applyRolePermissionsUI();
+                closeLoginModal();
+            });
+        }
+
+        if (ownerLoginForm) {
+            ownerLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const passVal = loginOwnerPass ? loginOwnerPass.value : '';
+                if (passVal !== OWNER_SECRET_PASSWORD) {
+                    if (ownerLoginError) ownerLoginError.classList.add('show');
+                    if (loginOwnerPass) loginOwnerPass.focus();
+                    return;
+                }
+
+                currentSession = {
+                    role: 'owner'
+                };
+                saveUserSession(currentSession);
+                applyRolePermissionsUI();
+                closeLoginModal();
+            });
+        }
+
+        function handleLogout() {
+            currentSession = null;
+            saveUserSession(null);
+            applyRolePermissionsUI();
+            closeLoginModal();
+        }
+
+        if (logoutSessionBtn) {
+            logoutSessionBtn.addEventListener('click', handleLogout);
+        }
+
+        if (ownerLogoutSessionBtn) {
+            ownerLogoutSessionBtn.addEventListener('click', handleLogout);
+        }
+
+        function showActionToast(msgText) {
+            if (!deleteSuccessToast) return;
+            if (successToastText && msgText) {
+                successToastText.textContent = msgText;
+            }
+            clearTimeout(deleteToastTimer);
+            deleteSuccessToast.classList.add('show');
+            deleteToastTimer = setTimeout(function() {
+                deleteSuccessToast.classList.remove('show');
+            }, 2600);
+        }
+
         function persistDeletedDefaultKey(defaultKey) {
             if (!defaultKey) return;
             const localKeys = getLocalDeletedDefaultKeys();
@@ -1004,8 +1518,10 @@
         }
 
         function saveCustomProductCloud(newProduct) {
-            const localList = getLocalCustomProducts();
-            localList.push(newProduct);
+            const localList = getLocalCustomProducts().filter(function(item) {
+                return String(item.id) !== String(newProduct.id);
+            });
+            localList.unshift(newProduct);
             try {
                 localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(localList));
             } catch (err) {}
@@ -1067,53 +1583,87 @@
             const grid = document.getElementById('productsGrid');
             if (!grid) return;
 
-            const deletedSet = new Set(db ? cloudDeletedDefaults : getLocalDeletedDefaultKeys());
-            const activeCustomProducts = db ? cloudProducts : getLocalCustomProducts();
+            const deletedSet = new Set(
+                db && hasCloudDeletedSync
+                    ? Array.from(new Set([...getLocalDeletedDefaultKeys(), ...cloudDeletedDefaults]))
+                    : getLocalDeletedDefaultKeys()
+            );
+
+            const localCustom = getLocalCustomProducts();
+            const mergedMap = new Map();
+
+            if (db && Array.isArray(cloudProducts)) {
+                cloudProducts.forEach(function(item) {
+                    if (item && item.id !== undefined) {
+                        mergedMap.set(String(item.id), item);
+                    }
+                });
+            }
+            localCustom.forEach(function(item) {
+                if (item && item.id !== undefined && !mergedMap.has(String(item.id))) {
+                    mergedMap.set(String(item.id), item);
+                }
+            });
+
+            // ترتيب الهوديات الجديدة من الأحدث للأقدم لتظهر في المقدمة قبل القديمة
+            const activeCustomProducts = Array.from(mergedMap.values()).sort(function(a, b) {
+                return (Number(b.id) || 0) - (Number(a.id) || 0);
+            });
 
             let html = '';
+
+            // 1. الهوديات الجديدة أولاً في المقدمة
+            activeCustomProducts.forEach(function(product) {
+                html += buildCustomProductHtml(product);
+            });
+
+            // 2. الهوديات القديمة بعدها
             DEFAULT_CARDS_HTML.forEach(function(item) {
                 if (!deletedSet.has(item.key)) {
                     html += item.html;
                 }
             });
 
-            activeCustomProducts.forEach(function(product) {
-                html += buildCustomProductHtml(product);
-            });
-
             grid.innerHTML = html;
-            attachCartButtonListeners();
             syncCardQtyCounters();
+            applyRolePermissionsUI();
         }
 
-        window.openDeleteAuthModal = function(btnEl, productId, defaultKey) {
-            pendingDeleteTargetBtn = btnEl || null;
-            pendingDeleteProductId = productId || null;
-            pendingDeleteDefaultKey = defaultKey || null;
-
-            if (deleteOwnerPassInput) {
-                deleteOwnerPassInput.value = '';
-            }
-            if (deleteAuthError) {
-                deleteAuthError.classList.remove('show');
+        function openOwnerConfirmModal(mode) {
+            pendingActionMode = mode;
+            if (ownerActionConfirmAlert) {
+                ownerActionConfirmAlert.textContent = mode === 'add'
+                    ? 'هل أنت متأكد من إضافة الهودي؟'
+                    : 'هل أنت متأكد من حذف الهودي؟';
+                ownerActionConfirmAlert.classList.add('show');
             }
             if (deleteAuthModal) {
                 deleteAuthModal.classList.add('active');
-                setTimeout(function() {
-                    if (deleteOwnerPassInput) deleteOwnerPassInput.focus();
-                }, 50);
             }
+        }
+
+        window.openDeleteAuthModal = function(btnEl, productId, defaultKey) {
+            if (!isOwnerLoggedIn()) {
+                openLoginModal('owner');
+                return;
+            }
+
+            pendingDeleteTargetBtn = btnEl || null;
+            pendingDeleteProductId = productId || null;
+            pendingDeleteDefaultKey = defaultKey || null;
+            pendingAddProductData = null;
+
+            openOwnerConfirmModal('delete');
         };
 
         function closeDeleteAuthModal() {
+            pendingActionMode = null;
             pendingDeleteTargetBtn = null;
             pendingDeleteProductId = null;
             pendingDeleteDefaultKey = null;
+            pendingAddProductData = null;
             if (deleteAuthModal) {
                 deleteAuthModal.classList.remove('active');
-            }
-            if (deleteAuthError) {
-                deleteAuthError.classList.remove('show');
             }
         }
 
@@ -1131,54 +1681,53 @@
 
         if (confirmDeleteBtn) {
             confirmDeleteBtn.addEventListener('click', function() {
-                const enteredPass = deleteOwnerPassInput ? deleteOwnerPassInput.value : '';
+                if (pendingActionMode === 'add' && pendingAddProductData) {
+                    const addedItem = pendingAddProductData;
+                    cloudProducts = cloudProducts.filter(function(item) {
+                        return String(item.id) !== String(addedItem.id);
+                    });
+                    cloudProducts.unshift(addedItem);
 
-                if (enteredPass !== OWNER_SECRET_PASSWORD) {
-                    if (deleteAuthError) {
-                        deleteAuthError.classList.add('show');
-                    }
-                    if (deleteOwnerPassInput) {
-                        deleteOwnerPassInput.focus();
-                    }
+                    saveCustomProductCloud(addedItem);
+                    renderStoreProducts();
+
+                    const addFormEl = document.getElementById('addProductForm');
+                    if (addFormEl) addFormEl.reset();
+
+                    closeDeleteAuthModal();
+                    showActionToast('تم إضافة الهودي بنجاح');
                     return;
                 }
 
-                const cardEl = pendingDeleteTargetBtn ? pendingDeleteTargetBtn.closest('.product-card') : null;
-                const resolvedDefaultKey = pendingDeleteDefaultKey || (cardEl ? cardEl.getAttribute('data-default-key') : null);
+                if (pendingActionMode === 'delete') {
+                    const cardEl = pendingDeleteTargetBtn ? pendingDeleteTargetBtn.closest('.product-card') : null;
+                    const resolvedDefaultKey = pendingDeleteDefaultKey || (cardEl ? cardEl.getAttribute('data-default-key') : null);
 
-                if (cardEl) {
-                    const titleEl = cardEl.querySelector('.product-title');
-                    const prodName = titleEl ? titleEl.textContent.trim() : '';
-                    if (prodName) {
-                        cart = cart.filter(function(item) {
-                            return item.name !== prodName;
-                        });
-                        updateCartBadge();
+                    if (cardEl) {
+                        const titleEl = cardEl.querySelector('.product-title');
+                        const prodName = titleEl ? titleEl.textContent.trim() : '';
+                        if (prodName) {
+                            cart = cart.filter(function(item) {
+                                return item.name !== prodName;
+                            });
+                            updateCartBadge();
+                        }
                     }
-                }
 
-                if (pendingDeleteProductId !== null) {
-                    deleteCustomProductCloud(pendingDeleteProductId);
-                }
+                    if (pendingDeleteProductId !== null) {
+                        cloudProducts = cloudProducts.filter(function(item) {
+                            return String(item.id) !== String(pendingDeleteProductId);
+                        });
+                        deleteCustomProductCloud(pendingDeleteProductId);
+                    }
 
-                if (resolvedDefaultKey) {
-                    persistDeletedDefaultKey(resolvedDefaultKey);
-                }
+                    if (resolvedDefaultKey) {
+                        persistDeletedDefaultKey(resolvedDefaultKey);
+                    }
 
-                if (!db) {
                     renderStoreProducts();
-                }
-
-                closeDeleteAuthModal();
-                showDeleteSuccessToast();
-            });
-        }
-
-        if (deleteOwnerPassInput) {
-            deleteOwnerPassInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (confirmDeleteBtn) confirmDeleteBtn.click();
+                    closeDeleteAuthModal();
+                    showActionToast('تم حذف الهودي بنجاح');
                 }
             });
         }
@@ -1191,9 +1740,8 @@
                 }
                 e.preventDefault();
 
-                const enteredPass = document.getElementById('adminPass').value;
-                if (enteredPass !== OWNER_SECRET_PASSWORD) {
-                    alert("❌ كلمة المرور غير صحيحة! لا تملك صلاحية إضافة منتجات.");
+                if (!isOwnerLoggedIn()) {
+                    openLoginModal('owner');
                     return;
                 }
 
@@ -1204,7 +1752,6 @@
                 const file = imageInput.files[0];
 
                 if (!file) {
-                    alert("⚠️ من فضلك اختر صورة للهودي أولاً.");
                     return;
                 }
 
@@ -1213,20 +1760,18 @@
                     const imageDataUrl = event.target.result;
                     const numericPrice = parseFloat(String(formattedPrice).replace(/[^\d.]/g, '')) || 0;
 
-                    const newProduct = {
-                        id: Date.now(),
+                    pendingDeleteTargetBtn = null;
+                    pendingDeleteProductId = null;
+                    pendingDeleteDefaultKey = null;
+                    pendingAddProductData = {
+                        id: String(Date.now()),
                         name: name,
                         price: formattedPrice,
                         numericPrice: numericPrice,
                         image: imageDataUrl
                     };
 
-                    saveCustomProductCloud(newProduct);
-                    if (!db) {
-                        renderStoreProducts();
-                    }
-                    alert("✅ تم إضافة الهودي بنجاح وسيظهر فوراً لجميع الأجهزة!");
-                    addProductForm.reset();
+                    openOwnerConfirmModal('add');
                 };
 
                 reader.readAsDataURL(file);
@@ -1235,6 +1780,7 @@
 
         let cart = [];
         let orderGuideTimer = null;
+        let calloutActionMode = 'cart';
 
         const cartModal = document.getElementById('cartModal');
         const openCartBtn = document.getElementById('openCartBtn');
@@ -1244,10 +1790,15 @@
         const cartTotalBox = document.getElementById('cartTotalBox');
         const checkoutForm = document.getElementById('checkoutForm');
         const orderGuideCallout = document.getElementById('orderGuideCallout');
+        const calloutTitle = document.getElementById('calloutTitle');
+        const calloutMessage = document.getElementById('calloutMessage');
+        const calloutIcon = document.getElementById('calloutIcon');
+        const productsGridEl = document.getElementById('productsGrid');
 
         if (openCartBtn && cartModal) {
             openCartBtn.addEventListener('click', function(e) {
                 e.preventDefault();
+                fillCheckoutFormFromVisitorSession();
                 renderCart();
                 cartModal.classList.add('active');
             });
@@ -1270,20 +1821,35 @@
         if (orderGuideCallout) {
             orderGuideCallout.addEventListener('click', function() {
                 orderGuideCallout.classList.remove('show');
-                if (openCartBtn) {
+                if (calloutActionMode === 'login') {
+                    openLoginModal('visitor');
+                } else if (openCartBtn) {
                     openCartBtn.click();
                 }
             });
         }
 
-        function showOrderGuideNearButton(targetEl) {
+        function showGuideNearButton(targetEl, options) {
             if (!orderGuideCallout) return;
+
+            const opts = options || {};
+            calloutActionMode = opts.mode || 'cart';
+
+            if (calloutTitle && opts.title) {
+                calloutTitle.textContent = opts.title;
+            }
+            if (calloutMessage && opts.message) {
+                calloutMessage.textContent = opts.message;
+            }
+            if (calloutIcon && opts.iconClass) {
+                calloutIcon.className = opts.iconClass;
+            }
 
             clearTimeout(orderGuideTimer);
             orderGuideCallout.classList.remove('show', 'below');
             orderGuideCallout.classList.add('show');
 
-            const boxWidth = orderGuideCallout.offsetWidth || 265;
+            const boxWidth = orderGuideCallout.offsetWidth || 275;
             const boxHeight = orderGuideCallout.offsetHeight || 82;
             const gap = 12;
 
@@ -1320,20 +1886,54 @@
                 orderGuideCallout.style.setProperty('--arrow-left', '50%');
             }
 
-            if (openCartBtn) {
-                openCartBtn.classList.add('pulse');
+            const pulseEl = calloutActionMode === 'login' ? openLoginBtn : openCartBtn;
+            if (pulseEl) {
+                pulseEl.classList.add('pulse');
                 setTimeout(function() {
-                    openCartBtn.classList.remove('pulse');
+                    pulseEl.classList.remove('pulse');
                 }, 450);
             }
 
             orderGuideTimer = setTimeout(function() {
                 orderGuideCallout.classList.remove('show');
-            }, 3400);
+            }, 3500);
+        }
+
+        function ensureLoggedInForCart(triggerEl) {
+            if (isAnyUserLoggedIn()) {
+                return true;
+            }
+            showGuideNearButton(triggerEl || null, {
+                mode: 'login',
+                title: 'تسجيل الدخول مطلوب',
+                message: 'يجب تسجيل الدخول أولاً لطلب المنتج',
+                iconClass: 'fas fa-user-lock'
+            });
+            return false;
+        }
+
+        function extractProductInfoFromCard(btnEl, cardEl) {
+            let name = btnEl ? btnEl.getAttribute('data-name') : '';
+            let rawPrice = btnEl ? btnEl.getAttribute('data-price') : '';
+
+            if (!name && cardEl) {
+                const titleEl = cardEl.querySelector('.product-title');
+                name = titleEl ? titleEl.textContent.trim() : '';
+            }
+
+            if ((!rawPrice || isNaN(parseFloat(rawPrice))) && cardEl) {
+                const priceEl = cardEl.querySelector('.product-price');
+                rawPrice = priceEl ? priceEl.textContent : '0';
+            }
+
+            const cleanPrice = parseFloat(String(rawPrice || '0').replace(/[^\d.]/g, '')) || 0;
+            return { name: String(name || '').trim(), price: cleanPrice };
         }
 
         function addToCart(name, price, triggerEl) {
-            const cleanPrice = typeof price === 'number' ? price : (parseFloat(String(price).replace(/[^\d.]/g, '')) || 0);
+            if (!ensureLoggedInForCart(triggerEl)) return;
+            if (!name) return;
+
             const existingItem = cart.find(function(item) {
                 return item.name === name;
             });
@@ -1341,15 +1941,22 @@
             if (existingItem) {
                 existingItem.qty += 1;
             } else {
-                cart.push({ name: name, price: cleanPrice, qty: 1 });
+                cart.push({ name: name, price: price, qty: 1 });
             }
 
             updateCartBadge();
-            showOrderGuideNearButton(triggerEl || null);
+            showGuideNearButton(triggerEl || null, {
+                mode: 'cart',
+                title: 'تمت الإضافة للسلة',
+                message: 'لتأكيد الطلب وملء البيانات اذهب إلى أيقونة السلة في الأعلى',
+                iconClass: 'fas fa-shopping-bag'
+            });
         }
 
         function setProductQty(name, price, delta, triggerEl) {
-            const cleanPrice = typeof price === 'number' ? price : (parseFloat(String(price).replace(/[^\d.]/g, '')) || 0);
+            if (delta > 0 && !ensureLoggedInForCart(triggerEl)) return;
+            if (!name) return;
+
             const existingIndex = cart.findIndex(function(item) {
                 return item.name === name;
             });
@@ -1358,10 +1965,15 @@
                 if (existingIndex !== -1) {
                     cart[existingIndex].qty += delta;
                 } else {
-                    cart.push({ name: name, price: cleanPrice, qty: delta });
+                    cart.push({ name: name, price: price, qty: delta });
                 }
                 updateCartBadge();
-                showOrderGuideNearButton(triggerEl || null);
+                showGuideNearButton(triggerEl || null, {
+                    mode: 'cart',
+                    title: 'تمت الإضافة للسلة',
+                    message: 'لتأكيد الطلب وملء البيانات اذهب إلى أيقونة السلة في الأعلى',
+                    iconClass: 'fas fa-shopping-bag'
+                });
             } else if (delta < 0) {
                 if (existingIndex !== -1) {
                     cart[existingIndex].qty += delta;
@@ -1449,34 +2061,31 @@
             renderCart();
         };
 
-        function attachCartButtonListeners() {
-            document.querySelectorAll('.add-to-cart-btn').forEach(function(btn) {
-                if (btn.dataset.cartBound === 'true') return;
-                btn.dataset.cartBound = 'true';
-                btn.addEventListener('click', function() {
-                    const name = this.getAttribute('data-name');
-                    const price = parseFloat(this.getAttribute('data-price')) || 0;
-                    addToCart(name, price, this);
-                });
-            });
+        // ربط أزرار الكروت فوراً عبر Event Delegation لضمان عملها دائماً
+        if (productsGridEl) {
+            productsGridEl.addEventListener('click', function(e) {
+                const addBtn = e.target.closest('.add-to-cart-btn');
+                if (addBtn) {
+                    const cardEl = addBtn.closest('.product-card');
+                    const info = extractProductInfoFromCard(addBtn, cardEl);
+                    addToCart(info.name, info.price, addBtn);
+                    return;
+                }
 
-            document.querySelectorAll('.card-plus-btn').forEach(function(btn) {
-                if (btn.dataset.plusBound === 'true') return;
-                btn.dataset.plusBound = 'true';
-                btn.addEventListener('click', function() {
-                    const name = this.getAttribute('data-name');
-                    const price = parseFloat(this.getAttribute('data-price')) || 0;
-                    setProductQty(name, price, 1, this);
-                });
-            });
+                const plusBtn = e.target.closest('.card-plus-btn');
+                if (plusBtn) {
+                    const cardEl = plusBtn.closest('.product-card');
+                    const info = extractProductInfoFromCard(plusBtn, cardEl);
+                    setProductQty(info.name, info.price, 1, plusBtn);
+                    return;
+                }
 
-            document.querySelectorAll('.card-minus-btn').forEach(function(btn) {
-                if (btn.dataset.minusBound === 'true') return;
-                btn.dataset.minusBound = 'true';
-                btn.addEventListener('click', function() {
-                    const name = this.getAttribute('data-name');
-                    setProductQty(name, 0, -1, this);
-                });
+                const minusBtn = e.target.closest('.card-minus-btn');
+                if (minusBtn) {
+                    const cardEl = minusBtn.closest('.product-card');
+                    const info = extractProductInfoFromCard(minusBtn, cardEl);
+                    setProductQty(info.name, info.price, -1, minusBtn);
+                }
             });
         }
 
@@ -1523,6 +2132,7 @@
                 updateCartBadge();
                 renderCart();
                 checkoutForm.reset();
+                fillCheckoutFormFromVisitorSession();
                 if (cartModal) {
                     cartModal.classList.remove('active');
                 }
@@ -1531,20 +2141,40 @@
             });
         }
 
+        applyRolePermissionsUI();
+        renderStoreProducts();
+
         if (db) {
             onValue(ref(db, 'zontStore/products'), function(snapshot) {
                 const rawVal = snapshot.val();
-                cloudProducts = rawVal ? Object.values(rawVal) : [];
+                const list = rawVal ? Object.values(rawVal) : [];
+                cloudProducts = list;
+
+                try {
+                    const localList = getLocalCustomProducts();
+                    const cloudIds = new Set(list.map(function(p) { return String(p.id); }));
+                    const merged = [...list];
+                    localList.forEach(function(localItem) {
+                        if (!cloudIds.has(String(localItem.id))) {
+                            merged.push(localItem);
+                        }
+                    });
+                    localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(merged));
+                } catch (err) {}
+
                 renderStoreProducts();
             });
 
             onValue(ref(db, 'zontStore/deletedDefaults'), function(snapshot) {
                 const rawVal = snapshot.val();
                 cloudDeletedDefaults = Array.isArray(rawVal) ? rawVal : (rawVal ? Object.values(rawVal) : []);
+                hasCloudDeletedSync = true;
+                try {
+                    const mergedLocal = Array.from(new Set([...getLocalDeletedDefaultKeys(), ...cloudDeletedDefaults]));
+                    localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify(mergedLocal));
+                } catch (err) {}
                 renderStoreProducts();
             });
-        } else {
-            renderStoreProducts();
         }
     </script>
 </body>
