@@ -284,6 +284,18 @@
             align-items: stretch;
         }
 
+        .empty-products-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px 15px;
+            font-size: 16px;
+            font-weight: 700;
+            background: #111;
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+        }
+
         .product-card {
             position: relative;
             display: flex;
@@ -948,11 +960,9 @@
 
     <section class="products-section" id="products">
         <h2 class="section-title">تشكيلة <span>الهوديات</span></h2>
-        <div class="products-grid" id="productsGrid">
-
-
-        </div>
+        <div class="products-grid" id="productsGrid"></div>
     </section>
+
     <div class="admin-panel" id="admin">
         <h2><i class="fas fa-plus-circle"></i> إضافة هودي جديد (لإدارة المتجر)</h2>
         <form id="addProductForm">
@@ -1127,44 +1137,27 @@
         import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyCS0RkZF_I9IQgUcIItXvOSgypmJbdm1-s",
-            authDomain: "zont-dbdd3.firebaseapp.com",
-            databaseURL: "https://zont-dbdd3-default-rtdb.firebaseio.com/",
-            projectId: "zont-dbdd3",
-            storageBucket: "zont-dbdd3.firebasestorage.app",
-            messagingSenderId: "740916020829",
-            appId: "1:740916020829:web:c57fc83cdfa00c90f06fb4"
+            apiKey: "AIzaSyDiRnSWpioLz8KvjTOmEmSYvxwPhFT2HGU",
+            authDomain: "zont-er.firebaseapp.com",
+            databaseURL: "https://zont-er-default-rtdb.firebaseio.com/",
+            projectId: "zont-er",
+            storageBucket: "zont-er.firebasestorage.app",
+            messagingSenderId: "1067938406774",
+            appId: "1:1067938406774:web:cbce769ef4b1bcd5891a57"
         };
 
         const OWNER_SECRET_PASSWORD = "ZONT2026";
-        const DELETED_DEFAULTS_KEY = "zontDeletedDefaultProducts";
         const CUSTOM_PRODUCTS_KEY = "zontCustomProducts";
         const USER_SESSION_KEY = "zontUserSession";
-
-        const DEFAULT_CARDS_HTML = Array.from(document.querySelectorAll('#productsGrid .product-card[data-default-key]')).map(function(card) {
-            return {
-                key: card.getAttribute('data-default-key'),
-                html: card.outerHTML
-            };
-        });
 
         const hasFirebaseConfig = !String(FIREBASE_CONFIG.apiKey).includes("PUT_YOUR_");
         let db = null;
         let cloudProducts = [];
-        let cloudDeletedDefaults = [];
-        let hasCloudDeletedSync = false;
+        let hasCloudProductsSync = false;
 
         if (hasFirebaseConfig) {
             const app = initializeApp(FIREBASE_CONFIG);
             db = getDatabase(app);
-        }
-
-        function getLocalDeletedDefaultKeys() {
-            try {
-                return JSON.parse(localStorage.getItem(DELETED_DEFAULTS_KEY) || '[]');
-            } catch (err) {
-                return [];
-            }
         }
 
         function getLocalCustomProducts() {
@@ -1175,22 +1168,9 @@
             }
         }
 
-        // إخفاء الكروت الافتراضية المحذوفة فوراً قبل الرسم لتفادي وميض الظهور عند الريفريش
-        (function hideDeletedDefaultsImmediately() {
-            const initialDeleted = new Set(getLocalDeletedDefaultKeys());
-            if (initialDeleted.size > 0) {
-                document.querySelectorAll('#productsGrid .product-card[data-default-key]').forEach(function(card) {
-                    const key = card.getAttribute('data-default-key');
-                    if (initialDeleted.has(key)) {
-                        card.style.display = 'none';
-                    }
-                });
-            }
-        })();
         let pendingActionMode = null; // 'delete' أو 'add'
         let pendingDeleteTargetBtn = null;
         let pendingDeleteProductId = null;
-        let pendingDeleteDefaultKey = null;
         let pendingAddProductData = null;
 
         const deleteAuthModal = document.getElementById('deleteAuthModal');
@@ -1425,19 +1405,6 @@
             }, 2600);
         }
 
-        function persistDeletedDefaultKey(defaultKey) {
-            if (!defaultKey) return;
-            const localKeys = getLocalDeletedDefaultKeys();
-            if (!localKeys.includes(defaultKey)) {
-                localKeys.push(defaultKey);
-                localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify(localKeys));
-            }
-            if (db) {
-                const merged = Array.from(new Set([...cloudDeletedDefaults, ...localKeys]));
-                set(ref(db, 'zontStore/deletedDefaults'), merged);
-            }
-        }
-
         function saveCustomProductCloud(newProduct) {
             const localList = getLocalCustomProducts().filter(function(item) {
                 return String(item.id) !== String(newProduct.id);
@@ -1486,7 +1453,7 @@
 
             return (
                 '<div class="product-card custom-product-card">' +
-                    '<button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, \'' + product.id + '\', null)" title="حذف الهودي">' +
+                    '<button type="button" class="card-delete-icon-btn" onclick="openDeleteAuthModal(this, \'' + product.id + '\')" title="حذف الهودي">' +
                         '<i class="fas fa-trash"></i>' +
                     '</button>' +
                     '<img src="' + product.image + '" alt="' + product.name + '">' +
@@ -1512,45 +1479,30 @@
             const grid = document.getElementById('productsGrid');
             if (!grid) return;
 
-            const deletedSet = new Set(
-                db && hasCloudDeletedSync
-                    ? Array.from(new Set([...getLocalDeletedDefaultKeys(), ...cloudDeletedDefaults]))
-                    : getLocalDeletedDefaultKeys()
-            );
+            const sourceList = (db && hasCloudProductsSync) ? cloudProducts : getLocalCustomProducts();
+            const uniqueMap = new Map();
 
-            const localCustom = getLocalCustomProducts();
-            const mergedMap = new Map();
-
-            if (db && Array.isArray(cloudProducts)) {
-                cloudProducts.forEach(function(item) {
-                    if (item && item.id !== undefined) {
-                        mergedMap.set(String(item.id), item);
-                    }
-                });
-            }
-            localCustom.forEach(function(item) {
-                if (item && item.id !== undefined && !mergedMap.has(String(item.id))) {
-                    mergedMap.set(String(item.id), item);
+            sourceList.forEach(function(item) {
+                if (item && item.id !== undefined) {
+                    uniqueMap.set(String(item.id), item);
                 }
             });
 
-            // ترتيب الهوديات الجديدة من الأحدث للأقدم لتظهر في المقدمة قبل القديمة
-            const activeCustomProducts = Array.from(mergedMap.values()).sort(function(a, b) {
+            // ترتيب الهوديات من الأحدث للأقدم لتظهر في المقدمة
+            const activeProducts = Array.from(uniqueMap.values()).sort(function(a, b) {
                 return (Number(b.id) || 0) - (Number(a.id) || 0);
             });
 
+            if (activeProducts.length === 0) {
+                grid.innerHTML = '<div class="empty-products-msg">لا توجد هوديات معروضة حالياً. سجل الدخول كمالك لإضافة هودي جديد.</div>';
+                syncCardQtyCounters();
+                applyRolePermissionsUI();
+                return;
+            }
+
             let html = '';
-
-            // 1. الهوديات الجديدة أولاً في المقدمة
-            activeCustomProducts.forEach(function(product) {
+            activeProducts.forEach(function(product) {
                 html += buildCustomProductHtml(product);
-            });
-
-            // 2. الهوديات القديمة بعدها
-            DEFAULT_CARDS_HTML.forEach(function(item) {
-                if (!deletedSet.has(item.key)) {
-                    html += item.html;
-                }
             });
 
             grid.innerHTML = html;
@@ -1571,7 +1523,7 @@
             }
         }
 
-        window.openDeleteAuthModal = function(btnEl, productId, defaultKey) {
+        window.openDeleteAuthModal = function(btnEl, productId) {
             if (!isOwnerLoggedIn()) {
                 openLoginModal('owner');
                 return;
@@ -1579,7 +1531,6 @@
 
             pendingDeleteTargetBtn = btnEl || null;
             pendingDeleteProductId = productId || null;
-            pendingDeleteDefaultKey = defaultKey || null;
             pendingAddProductData = null;
 
             openOwnerConfirmModal('delete');
@@ -1589,7 +1540,6 @@
             pendingActionMode = null;
             pendingDeleteTargetBtn = null;
             pendingDeleteProductId = null;
-            pendingDeleteDefaultKey = null;
             pendingAddProductData = null;
             if (deleteAuthModal) {
                 deleteAuthModal.classList.remove('active');
@@ -1634,7 +1584,6 @@
 
                 if (pendingActionMode === 'delete') {
                     const cardEl = pendingDeleteTargetBtn ? pendingDeleteTargetBtn.closest('.product-card') : null;
-                    const resolvedDefaultKey = pendingDeleteDefaultKey || (cardEl ? cardEl.getAttribute('data-default-key') : null);
 
                     if (cardEl) {
                         const titleEl = cardEl.querySelector('.product-title');
@@ -1652,10 +1601,6 @@
                             return String(item.id) !== String(pendingDeleteProductId);
                         });
                         deleteCustomProductCloud(pendingDeleteProductId);
-                    }
-
-                    if (resolvedDefaultKey) {
-                        persistDeletedDefaultKey(resolvedDefaultKey);
                     }
 
                     renderStoreProducts();
@@ -1699,7 +1644,6 @@
 
                     pendingDeleteTargetBtn = null;
                     pendingDeleteProductId = null;
-                    pendingDeleteDefaultKey = null;
                     pendingAddProductData = {
                         id: String(Date.now()),
                         name: name,
@@ -2000,7 +1944,6 @@
             renderCart();
         };
 
-        // ربط أزرار الكروت فوراً عبر Event Delegation لضمان عملها دائماً
         if (productsGridEl) {
             productsGridEl.addEventListener('click', function(e) {
                 const addBtn = e.target.closest('.add-to-cart-btn');
@@ -2091,30 +2034,12 @@
                 const rawVal = snapshot.val();
                 const list = rawVal ? Object.values(rawVal) : [];
                 cloudProducts = list;
+                hasCloudProductsSync = true;
 
                 try {
-                    const localList = getLocalCustomProducts();
-                    const cloudIds = new Set(list.map(function(p) { return String(p.id); }));
-                    const merged = [...list];
-                    localList.forEach(function(localItem) {
-                        if (!cloudIds.has(String(localItem.id))) {
-                            merged.push(localItem);
-                        }
-                    });
-                    localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(merged));
+                    localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(list));
                 } catch (err) {}
 
-                renderStoreProducts();
-            });
-
-            onValue(ref(db, 'zontStore/deletedDefaults'), function(snapshot) {
-                const rawVal = snapshot.val();
-                cloudDeletedDefaults = Array.isArray(rawVal) ? rawVal : (rawVal ? Object.values(rawVal) : []);
-                hasCloudDeletedSync = true;
-                try {
-                    const mergedLocal = Array.from(new Set([...getLocalDeletedDefaultKeys(), ...cloudDeletedDefaults]));
-                    localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify(mergedLocal));
-                } catch (err) {}
                 renderStoreProducts();
             });
         }
